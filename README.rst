@@ -15,15 +15,14 @@ letters or special characters.
 Tests
 =====
 
-This package is tested using Travis CI on Plone 5.2 and 6.0.
-For older
+This package is tested using GitHub Actions on Plone 6.2.
 
 Requires
 ========
 
  - PlonePAS and its dependencies
- - Plone 5.2 or 6.0
- - For Plone 4.1, 4.2, 4.3 , 5.0 and 5.1 use Versions <> 0.5 or source-checkouts.
+ - Plone 6.2 (Python 3.11 to 3.13)
+ - For Plone 4.1, 4.2, 4.3, 5.0, 5.1, 5.2 and 6.0 use versions <= 0.5.0 or source-checkouts.
 
 Installation
 ============

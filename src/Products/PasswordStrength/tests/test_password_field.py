@@ -6,10 +6,7 @@ from zope.schema import Password
 import unittest
 
 
-try:
-    from plone.base.interfaces import ILoginFormSchema
-except ImportError:
-    from Products.CMFPlone.interfaces import ILoginFormSchema
+from plone.base.interfaces import ILoginFormSchema
 
 
 class TestPasswordField(unittest.TestCase):

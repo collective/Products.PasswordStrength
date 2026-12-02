@@ -26,13 +26,7 @@ try:
 except:
     from plone.app.users.browser.passwordpanel import IPasswordSchema
 
-try:
-    from plone.base.interfaces import ILoginFormSchema  # Plone 6
-except ImportError:
-    try:
-        from Products.CMFPlone.interfaces import ILoginFormSchema  # Plone 5.2
-    except ImportError:
-        ILoginFormSchema = None  # Plone 4: the login form isn't a z3c.form
+from plone.base.interfaces import ILoginFormSchema
 
 log = logging.getLogger('PasswordStrength')
 
@@ -237,7 +231,7 @@ def validate(self, value):
     if getattr(self, '__name__', '') == 'current_password':
         skip = True
     # Do not validate the password typed in the login form
-    if ILoginFormSchema is not None and self.interface is ILoginFormSchema:
+    if self.interface is ILoginFormSchema:
         skip = True
 
     if IPasswordSchema.providedBy(self.context):

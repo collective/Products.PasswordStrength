@@ -4,6 +4,9 @@ Changes
 0.5.1 (unreleased)
 ------------------
 
+- Add Plone 6.2 compatibility and drop support of Plone 5.2 and 6.0 (Python >= 3.11).
+  [laulaz]
+
 - Do not validate the password of the login form (Plone 5.2+): a user with a weak password couldn't log in.
   [chris-adam]
 
