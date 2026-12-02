@@ -1,7 +1,3 @@
-from importlib.metadata import version
-
-PLONE_VERSION = version("Products.CMFPlone")
-
 from plone.app.robotframework.testing import MOCK_MAILHOST_FIXTURE
 from plone.app.robotframework.testing import REMOTE_LIBRARY_BUNDLE_FIXTURE
 from plone.app.testing import FunctionalTesting
@@ -9,12 +5,8 @@ from plone.app.testing import IntegrationTesting
 from plone.app.testing import PLONE_FIXTURE
 from plone.app.testing import PloneSandboxLayer
 from plone.testing import z2
+from Products.CMFPlone.tests.robot.robot_setup import CMFPloneRemoteKeywords
 from Products.PasswordStrength.tests.robot_setup import PasswordStrengthRemoteKeywords
-
-try:
-    from Products.CMFPlone.tests.robot.robot_setup import CMFPloneRemoteKeywords
-except ImportError:
-    from Products.PasswordStrength.tests.backward_robot import CMFPloneRemoteKeywords
 
 
 class Fixture(PloneSandboxLayer):

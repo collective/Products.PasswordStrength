@@ -4,6 +4,9 @@ Changes
 0.5.1 (unreleased)
 ------------------
 
+- Use `plone.api.portal.get_tool` instead of `getToolByName`, and remove the Plone version checks and the Plone 4 robot keywords.
+  [laulaz]
+
 - Add Plone 6.2 compatibility and drop support of Plone 5.2, 6.0 and 6.1 (Python >= 3.11).
   [laulaz]
 

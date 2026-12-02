@@ -1,6 +1,6 @@
 from io import StringIO
 from plone import api
-from Products.CMFCore.utils import getToolByName
+from plone.api.portal import get_tool
 from Products.PasswordStrength.plugin import PLUGIN_ID
 from Products.PasswordStrength.plugin import PLUGIN_TITLE
 from Products.PasswordStrength.plugin import PROJECTNAME
@@ -31,7 +31,7 @@ def install(portal):
     out = StringIO()
     print("Installing %s:" % PROJECTNAME, file=out)
 
-    plone_pas = getToolByName(portal, "acl_users")
+    plone_pas = get_tool("acl_users")
 
     existing = plone_pas.objectIds()
     if PLUGIN_ID not in existing:
@@ -57,7 +57,7 @@ def install(portal):
 def uninstall(portal):
     out = StringIO()
     print("Uninstalling %s:" % PROJECTNAME, file=out)
-    plone_pas = getToolByName(portal, "acl_users")
+    plone_pas = get_tool("acl_users")
     existing = plone_pas.objectIds()
     if PLUGIN_ID in existing:
         #        plone_pas.manage_delObjects(PLUGIN_ID)

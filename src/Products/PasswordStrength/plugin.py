@@ -8,7 +8,6 @@ from AccessControl import ClassSecurityInfo
 from AccessControl.class_init import InitializeClass
 from OFS.Cache import Cacheable
 from plone.api import portal
-from plone.app.users.browser.passwordpanel import IPasswordSchema
 from plone.base.interfaces import ILoginFormSchema
 from Products.CMFPlone import PloneMessageFactory as _p
 from Products.CMFPlone.RegistrationTool import RegistrationTool
@@ -219,7 +218,9 @@ InitializeClass(PasswordStrength)
 # Monkey patch for Password fields, to get validation before form submission.
 # This is required for this to be usable in Plone 4s @@new-user form.
 
-from Products.CMFCore.utils import getToolByName
+from plone.api.exc import CannotGetPortalError
+from plone.api.exc import InvalidParameterError
+from plone.api.portal import get_tool
 from zope.schema import Password
 from zope.schema.interfaces import ValidationError
 
@@ -246,17 +247,11 @@ def validate(self, value):
     if self.interface is ILoginFormSchema:
         skip = True
 
-    if IPasswordSchema.providedBy(self.context):
-        # We need to get the context's context
-        context = self.context.context
-    else:
-        context = self.context
     if not skip:
-        # no context for a schema.Password field when Zope starts (issue #6)
-        # no acquisition for a RecordsProxy object
+        # no site for a schema.Password field when Zope starts (issue #6)
         try:
-            reg_tool = getToolByName(context, "portal_registration")
-        except AttributeError:
+            reg_tool = get_tool("portal_registration")
+        except (AttributeError, CannotGetPortalError, InvalidParameterError):
             return
         errors = reg_tool.testPasswordValidity(value)
         if errors:

@@ -50,7 +50,6 @@ setup(
     install_requires=[
         "plone.api",
         "collective.monkeypatcher",
-        "plone.app.users",
         "plone.base",
         "Products.CMFCore",
         "Products.CMFPlone",
