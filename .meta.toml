@@ -1,0 +1,32 @@
+# Generated from:
+# https://github.com/plone/meta/tree/2.x/src/plone/meta/default
+# See the inline comments on how to expand/tweak this configuration file
+[meta]
+template = "default"
+commit-id = "2.11.1"
+
+[tox]
+test_matrix = {"6.2" = ["3.13", "3.12", "3.11"]}
+test_environment_variables = """
+    ROBOT_BROWSER=headlessfirefox
+"""
+
+[gitignore]
+extra_lines = """
+.plone-version
+.python-version
+CACHEDIR.TAG
+htmlcov/
+*.log
+output.xml
+report.html
+"""
+
+[flake8]
+extra_lines = """
+per-file-ignores =
+    # imports after MessageFactory / monkey patch / try-except are deliberate
+    src/Products/PasswordStrength/__init__.py: E402
+    src/Products/PasswordStrength/plugin.py: E402
+    src/Products/PasswordStrength/testing.py: E402
+"""

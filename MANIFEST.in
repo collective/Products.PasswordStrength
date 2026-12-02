@@ -1,8 +1,10 @@
 include *.txt *.rst
+recursive-include src *.gitkeep *.po *.pot *.pt *.robot *.sh *.xml *.zcml *.zpt
 recursive-include Products *.zcml *.xml *.txt
 recursive-include Products *.cpt *.metadata *.zpt *.pt
 recursive-include Products *.po *.pot
 recursive-include Products *.robot
-exclude bootstrap.py *.cfg *.yml
+include *.cfg *.in Makefile requirements-*.txt
+global-exclude *.pyc
 recursive-exclude Products *.sh
 

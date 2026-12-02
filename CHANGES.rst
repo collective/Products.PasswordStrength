@@ -4,7 +4,10 @@ Changes
 0.5.1 (unreleased)
 ------------------
 
-- Add Plone 6.2 compatibility and drop support of Plone 5.2 and 6.0 (Python >= 3.11).
+- Add Plone 6.2 compatibility and drop support of Plone 5.2, 6.0 and 6.1 (Python >= 3.11).
+  [laulaz]
+
+- Added plone.meta configuration (tox, pre-commit, GitHub Actions).
   [laulaz]
 
 - Do not validate the password of the login form (Plone 5.2+): a user with a weak password couldn't log in.
@@ -42,7 +45,7 @@ Changes
   [djay]
 - Added buildout and robot tests for Plone 4.1, 4.2, 4.3
   [sgeulette]
-- Dont't skip password validation for manager
+- Don't skip password validation for manager
   [sgeulette]
 - Skip password validation for generated password
   [sgeulette]
