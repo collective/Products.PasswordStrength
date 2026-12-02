@@ -1,7 +1,7 @@
 Changes
 =======
 
-0.5.1 (unreleased)
+1.0.0 (2026-12-02)
 ------------------
 
 - Use `plone.api.portal.get_tool` instead of `getToolByName`, and remove the Plone version checks and the Plone 4 robot keywords.

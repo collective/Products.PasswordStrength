@@ -3,7 +3,7 @@ from setuptools import setup
 
 import os
 
-version = "0.5.1.dev0"
+version = "1.0.0"
 
 
 def read(*rnames):
