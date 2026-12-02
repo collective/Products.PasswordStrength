@@ -1,3 +1,6 @@
+.. image:: https://github.com/collective/Products.PasswordStrength/actions/workflows/meta.yml/badge.svg?branch=master
+    :target: https://github.com/collective/Products.PasswordStrength/actions/workflows/meta.yml
+
 .. contents::
 
 PasswordStrength
@@ -15,22 +18,21 @@ letters or special characters.
 Tests
 =====
 
-This package is tested using Travis CI on Plone 5.2 and 6.0.
-For older
+This package is tested using GitHub Actions on Plone 6.2.
 
 Requires
 ========
 
  - PlonePAS and its dependencies
- - Plone 5.2 or 6.0
- - For Plone 4.1, 4.2, 4.3 , 5.0 and 5.1 use Versions <> 0.5 or source-checkouts.
+ - Plone 6.2 (Python 3.11 to 3.13)
+ - For Plone 4.1, 4.2, 4.3, 5.0, 5.1, 5.2, 6.0 and 6.1 use versions <= 0.5.0 or source-checkouts.
 
 Installation
 ============
 
 1. Add Products.PasswordStrength to your buildout like any other Plone plugin.
 2. Add Products.PasswordStrength in the addon-controlpanel (prefs_install_products_form)
-3. You can configure the plugin in teh ZMI in
+3. You can configure the plugin in the ZMI in
    /acl_users/password_strength_plugin/manage_propertiesForm
 
 That's it! Test it out.

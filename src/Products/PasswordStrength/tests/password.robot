@@ -77,9 +77,6 @@ Test change password form
     # Element should contain  css=h1.documentFirstHeading  Reset Password
     # Contains password description ?
     Hint for  New password  Element should contain   Minimum 1 capital letter
-    # In Plone 4.1, the current password can't be validated
-    # Products/PlonePAS/gruf_support.py(16)authenticate() : 'test_user_1_' used as login in place of 'test-user'
-    Run keyword if  '${plone_version}' <= '4.1.99'  Pass execution  Stopped this test with Plone < 4.2
     # Reacts with bad password
     Input for  Current password  Input text  secret
     Input for  New password  Input text  12345
@@ -182,8 +179,6 @@ Test Setup
     The self registration enabled
     The mail setup configured
     Own passwords registration enabled
-    ${plone_version} =  Get plone version
-    Set global variable  ${plone_version}
     Disable autologin
 
 ## Actions

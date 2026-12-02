@@ -1,11 +1,15 @@
-import logging
-from smtplib import SMTPException
-from six import StringIO
-from Products.CMFCore.utils import getToolByName
+from io import StringIO
 from plone import api
-from Products.PasswordStrength.plugin import PROJECTNAME, PLUGIN_ID, PLUGIN_TITLE
-PLONE_POLICY = 'password_policy'
-logger = logging.getLogger('Products.PasswordStrength: setuphandlers')
+from plone.api.portal import get_tool
+from Products.PasswordStrength.plugin import PLUGIN_ID
+from Products.PasswordStrength.plugin import PLUGIN_TITLE
+from Products.PasswordStrength.plugin import PROJECTNAME
+from smtplib import SMTPException
+
+import logging
+
+PLONE_POLICY = "password_policy"
+logger = logging.getLogger("Products.PasswordStrength: setuphandlers")
 
 
 def setupPasswordStrength(context):
@@ -27,17 +31,24 @@ def install(portal):
     out = StringIO()
     print("Installing %s:" % PROJECTNAME, file=out)
 
-    plone_pas = getToolByName(portal, 'acl_users')
+    plone_pas = get_tool("acl_users")
 
     existing = plone_pas.objectIds()
     if PLUGIN_ID not in existing:
         plugin = plone_pas.manage_addProduct[PROJECTNAME]
         plugin.manage_addPasswordStrength(PLUGIN_ID, PLUGIN_TITLE)
-    activatePluginSelectedInterfaces(plone_pas, PLUGIN_ID, out, 'IValidationPlugin')
-    activated = plone_pas.plugins.getAllPlugins(plugin_type='IValidationPlugin')['active']
+    activatePluginSelectedInterfaces(plone_pas, PLUGIN_ID, out, "IValidationPlugin")
+    activated = plone_pas.plugins.getAllPlugins(plugin_type="IValidationPlugin")[
+        "active"
+    ]
     if PLUGIN_ID in activated and PLONE_POLICY in activated:
-        activatePluginSelectedInterfaces(plone_pas, PLONE_POLICY, out, 'IValidationPlugin',
-                                         disable=['IValidationPlugin'])
+        activatePluginSelectedInterfaces(
+            plone_pas,
+            PLONE_POLICY,
+            out,
+            "IValidationPlugin",
+            disable=["IValidationPlugin"],
+        )
 
     print("Successfully installed %s." % PROJECTNAME, file=out)
     return out.getvalue()
@@ -46,14 +57,21 @@ def install(portal):
 def uninstall(portal):
     out = StringIO()
     print("Uninstalling %s:" % PROJECTNAME, file=out)
-    plone_pas = getToolByName(portal, 'acl_users')
+    plone_pas = get_tool("acl_users")
     existing = plone_pas.objectIds()
     if PLUGIN_ID in existing:
-#        plone_pas.manage_delObjects(PLUGIN_ID)
-        activatePluginSelectedInterfaces(plone_pas, PLUGIN_ID, out, 'IValidationPlugin',
-                                         disable=['IValidationPlugin'])
+        #        plone_pas.manage_delObjects(PLUGIN_ID)
+        activatePluginSelectedInterfaces(
+            plone_pas,
+            PLUGIN_ID,
+            out,
+            "IValidationPlugin",
+            disable=["IValidationPlugin"],
+        )
     if PLONE_POLICY in existing:
-        activatePluginSelectedInterfaces(plone_pas, PLONE_POLICY, out, 'IValidationPlugin')
+        activatePluginSelectedInterfaces(
+            plone_pas, PLONE_POLICY, out, "IValidationPlugin"
+        )
 
 
 def activatePluginSelectedInterfaces(pas, plugin, out, selected_interfaces, disable=[]):
@@ -66,23 +84,25 @@ def activatePluginSelectedInterfaces(pas, plugin, out, selected_interfaces, disa
     plugin_obj = pas[plugin]
     activatable = []
     for info in plugin_obj.plugins.listPluginTypeInfo():
-        interface = info['interface']
-        interface_name = info['id']
-        if plugin_obj.testImplements(interface) and \
-                interface_name in selected_interfaces:
+        interface = info["interface"]
+        interface_name = info["id"]
+        if (
+            plugin_obj.testImplements(interface)
+            and interface_name in selected_interfaces
+        ):
             if interface_name in disable:
                 disable.append(interface_name)
-                print(" - Disabling: " + info['title'], file=out)
+                print(" - Disabling: " + info["title"], file=out)
             else:
                 activatable.append(interface_name)
-                print(" - Activating: " + info['title'], file=out)
+                print(" - Activating: " + info["title"], file=out)
     plugin_obj.manage_activateInterfaces(activatable)
     print(plugin + " activated.", file=out)
 
 
 def list_append(lst, elem):
     """
-        Append in a list and return the appended element
+    Append in a list and return the appended element
     """
     lst.append(elem)
     return elem
@@ -90,7 +110,7 @@ def list_append(lst, elem):
 
 def reset_passwords(context):
     """
-        Reset all users passwords
+    Reset all users passwords
     """
     portal = api.porta.get()
     regtool = portal.portal_registration
@@ -106,4 +126,4 @@ def reset_passwords(context):
         except SMTPException as e:
             logger.exception(list_append(logs, str(e)))
     logger.info(list_append(logs, "Reset done"))
-    return '\n'.join(logs)
+    return "\n".join(logs)

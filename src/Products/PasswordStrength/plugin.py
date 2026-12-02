@@ -1,5 +1,5 @@
 """PasswordStrength.
-    Rejects passwords which aren't strong enough
+Rejects passwords which aren't strong enough
 """
 
 __author__ = "Dylan Jay <software@pretaweb.com>"
@@ -8,9 +8,10 @@ from AccessControl import ClassSecurityInfo
 from AccessControl.class_init import InitializeClass
 from OFS.Cache import Cacheable
 from plone.api import portal
+from plone.base.interfaces import ILoginFormSchema
 from Products.CMFPlone import PloneMessageFactory as _p
-from Products.CMFPlone.utils import safe_unicode
 from Products.CMFPlone.RegistrationTool import RegistrationTool
+from Products.CMFPlone.utils import safe_unicode
 from Products.PageTemplates.PageTemplateFile import PageTemplateFile
 from Products.PasswordStrength import _
 from Products.PluggableAuthService.interfaces.plugins import IValidationPlugin
@@ -21,17 +22,12 @@ from zope.i18n import translate
 import logging
 import re
 
-try:
-    from plone.app.users.browser.personalpreferences import IPasswordSchema
-except:
-    from plone.app.users.browser.passwordpanel import IPasswordSchema
-
-log = logging.getLogger('PasswordStrength')
+log = logging.getLogger("PasswordStrength")
 
 
-PROJECTNAME = 'PasswordStrength'
-PLUGIN_ID = 'password_strength_plugin'
-PLUGIN_TITLE = _('Create your own rules for enforcing password strength')
+PROJECTNAME = "PasswordStrength"
+PLUGIN_ID = "password_strength_plugin"
+PLUGIN_TITLE = _("Create your own rules for enforcing password strength")
 
 RegistrationTool.origGeneratePassword = RegistrationTool.generatePassword
 
@@ -45,115 +41,127 @@ def generatePassword(self):
 # Monkey patch of registration tool method to avoid skipping validation for manager
 def testPasswordValidity(self, password, confirm=None):
     # We escape the test if it looks like a generated password (with default length of 56 chars)
-    if password is not None and password.startswith('G-') and len(password) == len(self.origGeneratePassword()) + 2:
+    if (
+        password is not None
+        and password.startswith("G-")
+        and len(password) == len(self.origGeneratePassword()) + 2
+    ):
         return None
-    session = self.REQUEST.get('SESSION', {}) or {}
+    session = self.REQUEST.get("SESSION", {}) or {}
     # We also skip the test if a skip_password_check session variable is set
-    if password is not None and session.get('skip_password_check'):
+    if password is not None and session.get("skip_password_check"):
         return None
-    err = self.pasValidation('password', password)
+    err = self.pasValidation("password", password)
     if err:
         return err
 
     if confirm is not None and confirm != password:
-        return _p(u'Your password and confirmation did not match. '
-                  u'Please try again.')
+        return _p("Your password and confirmation did not match. " "Please try again.")
 
     return None
 
 
 manage_addPasswordStrengthForm = PageTemplateFile(
-    'www/passwordStrengthAdd',
-    globals(),
-    __name__='manage_addPasswordStrengthForm')
+    "www/passwordStrengthAdd", globals(), __name__="manage_addPasswordStrengthForm"
+)
 
 
-def manage_addPasswordStrength(dispatcher,
-                               id,
-                               title=None,
-                               REQUEST=None):
+def manage_addPasswordStrength(dispatcher, id, title=None, REQUEST=None):
     """Add a PasswordStrength plugin to a Pluggable Auth Service."""
 
     obj = PasswordStrength(id, title)
     dispatcher._setObject(obj.getId(), obj)
 
     if REQUEST is not None:
-        REQUEST['RESPONSE'].redirect('%s/manage_workspace?manage_tabs_message='
-                                     'PasswordStrength+plugin+added.'
-                                     % dispatcher.absolute_url())
+        REQUEST["RESPONSE"].redirect(
+            "%s/manage_workspace?manage_tabs_message="
+            "PasswordStrength+plugin+added." % dispatcher.absolute_url()
+        )
 
-DEFAULT_POLICIES = [(r'.{10}.*', 'Minimum 10 characters'),
-                    (r'.*[A-Z].*', 'Minimum 1 capital letter'),
-                    (r'.*[a-z].*', 'Minimum 1 lower case letter'),
-                    (r'.*[0-9].*', 'Minimum 1 number'),
-                    (r'.*[^0-9a-zA-Z ].*', 'Minimum 1 non-alpha character'),
-                    ]
+
+DEFAULT_POLICIES = [
+    (r".{10}.*", "Minimum 10 characters"),
+    (r".*[A-Z].*", "Minimum 1 capital letter"),
+    (r".*[a-z].*", "Minimum 1 lower case letter"),
+    (r".*[0-9].*", "Minimum 1 number"),
+    (r".*[^0-9a-zA-Z ].*", "Minimum 1 non-alpha character"),
+]
 
 
 class PasswordStrength(BasePlugin, Cacheable):
+    """PAS plugin that ensures strong passwords"""
 
-    """PAS plugin that ensures strong passwords
-    """
-
-    meta_type = 'Password Strength Plugin'
+    meta_type = "Password Strength Plugin"
     security = ClassSecurityInfo()
 
-    _properties = ({'id': 'title',
-                    'label': 'Title',
-                    'type': 'string',
-                    'mode': 'w',
-                    },
-                   {'id': 'p1_re',
-                    'label': 'Policy 1 Regular Expression',
-                    'type': 'string',
-                    'mode': 'w',
-                    },
-                   {'id': 'p1_err',
-                    'label': 'Policy 1 Error Message',
-                    'type': 'string',
-                    'mode': 'w',
-                    },
-                   {'id': 'p2_re',
-                    'label': 'Policy 2 Regular Expression',
-                    'type': 'string',
-                    'mode': 'w',
-                    },
-                   {'id': 'p2_err',
-                    'label': 'Policy 2 Error Message',
-                    'type': 'string',
-                    'mode': 'w',
-                    },
-                   {'id': 'p3_re',
-                    'label': 'Policy 3 Regular Expression',
-                    'type': 'string',
-                    'mode': 'w',
-                    },
-                   {'id': 'p3_err',
-                    'label': 'Policy 3 Error Message',
-                    'type': 'string',
-                    'mode': 'w',
-                    },
-                   {'id': 'p4_re',
-                    'label': 'Policy 4 Regular Expression',
-                    'type': 'string',
-                    'mode': 'w',
-                    },
-                   {'id': 'p4_err',
-                    'label': 'Policy 4 Error Message',
-                    'type': 'string',
-                    'mode': 'w',
-                    },
-                   {'id': 'p5_re',
-                    'label': 'Policy 5 Regular Expression',
-                    'type': 'string',
-                    'mode': 'w',
-                    },
-                   {'id': 'p5_err',
-                    'label': 'Policy 5 Error Message',
-                    'type': 'string',
-                    'mode': 'w',
-                    },
-                   )
+    _properties = (
+        {
+            "id": "title",
+            "label": "Title",
+            "type": "string",
+            "mode": "w",
+        },
+        {
+            "id": "p1_re",
+            "label": "Policy 1 Regular Expression",
+            "type": "string",
+            "mode": "w",
+        },
+        {
+            "id": "p1_err",
+            "label": "Policy 1 Error Message",
+            "type": "string",
+            "mode": "w",
+        },
+        {
+            "id": "p2_re",
+            "label": "Policy 2 Regular Expression",
+            "type": "string",
+            "mode": "w",
+        },
+        {
+            "id": "p2_err",
+            "label": "Policy 2 Error Message",
+            "type": "string",
+            "mode": "w",
+        },
+        {
+            "id": "p3_re",
+            "label": "Policy 3 Regular Expression",
+            "type": "string",
+            "mode": "w",
+        },
+        {
+            "id": "p3_err",
+            "label": "Policy 3 Error Message",
+            "type": "string",
+            "mode": "w",
+        },
+        {
+            "id": "p4_re",
+            "label": "Policy 4 Regular Expression",
+            "type": "string",
+            "mode": "w",
+        },
+        {
+            "id": "p4_err",
+            "label": "Policy 4 Error Message",
+            "type": "string",
+            "mode": "w",
+        },
+        {
+            "id": "p5_re",
+            "label": "Policy 5 Regular Expression",
+            "type": "string",
+            "mode": "w",
+        },
+        {
+            "id": "p5_err",
+            "label": "Policy 5 Error Message",
+            "type": "string",
+            "mode": "w",
+        },
+    )
 
     def __init__(self, id, title=None):
         self._id = self.id = id
@@ -161,13 +169,14 @@ class PasswordStrength(BasePlugin, Cacheable):
 
         i = 1
         for reg, err in DEFAULT_POLICIES:
-            setattr(self, 'p%i_re' % i, reg)
-            setattr(self, 'p%i_err' % i, err)
+            setattr(self, "p%i_re" % i, reg)
+            setattr(self, "p%i_err" % i, err)
             i += 1
 
-    security.declarePrivate('validateUserInfo')
+    security.declarePrivate("validateUserInfo")
+
     def validateUserInfo(self, user, set_id, set_info):
-        """ -> ( error_info_1, ... error_info_N )
+        """-> ( error_info_1, ... error_info_N )
 
         o Returned values are dictionaries, containing at least keys:
 
@@ -179,35 +188,41 @@ class PasswordStrength(BasePlugin, Cacheable):
 
         errors = []
         site = portal.getSite()
-        if set_info and set_info.get('password', None) is not None:
-            password = set_info['password']
+        if set_info and set_info.get("password", None) is not None:
+            password = set_info["password"]
             i = 1
             while True:
-                reg = getattr(self, 'p%i_re' % i, None)
+                reg = getattr(self, "p%i_re" % i, None)
                 if not reg:
                     break
                 if not re.match(reg, password):
-                    err = getattr(self, 'p%i_err' % i, None)
+                    err = getattr(self, "p%i_err" % i, None)
                     if err:
-                        errors += [translate(safe_unicode(err), domain='Products.PasswordStrength',
-                                             context=site.REQUEST)]
+                        errors += [
+                            translate(
+                                safe_unicode(err),
+                                domain="Products.PasswordStrength",
+                                context=site.REQUEST,
+                            )
+                        ]
                 i += 1
 
-            errors = [{'id': 'password', 'error': e} for e in errors]
+            errors = [{"id": "password", "error": e} for e in errors]
         return errors
 
 
-classImplements(PasswordStrength,
-                IValidationPlugin)
+classImplements(PasswordStrength, IValidationPlugin)
 
 InitializeClass(PasswordStrength)
 
 # Monkey patch for Password fields, to get validation before form submission.
-# This is required for this to be useable in Plone 4s @@new-user form.
+# This is required for this to be usable in Plone 4s @@new-user form.
 
+from plone.api.exc import CannotGetPortalError
+from plone.api.exc import InvalidParameterError
+from plone.api.portal import get_tool
 from zope.schema import Password
 from zope.schema.interfaces import ValidationError
-from Products.CMFCore.utils import getToolByName
 
 
 class CustomPasswordError(ValidationError):
@@ -226,25 +241,23 @@ def validate(self, value):
     skip = False
 
     # Do not validate old password when changing passwords as logged in user
-    if getattr(self, '__name__', '') == 'current_password':
+    if getattr(self, "__name__", "") == "current_password":
+        skip = True
+    # Do not validate the password typed in the login form
+    if self.interface is ILoginFormSchema:
         skip = True
 
-    if IPasswordSchema.providedBy(self.context):
-        # We need to get the context's context
-        context = self.context.context
-    else:
-        context = self.context
     if not skip:
-        # no context for a schema.Password field when Zope starts (issue #6)
-        # no acquisition for a RecordsProxy object
+        # no site for a schema.Password field when Zope starts (issue #6)
         try:
-            reg_tool = getToolByName(context, 'portal_registration')
-        except AttributeError:
+            reg_tool = get_tool("portal_registration")
+        except (AttributeError, CannotGetPortalError, InvalidParameterError):
             return
         errors = reg_tool.testPasswordValidity(value)
         if errors:
             raise CustomPasswordError(errors)
 
     return super(Password, self).validate(value)
+
 
 Password.validate = validate
